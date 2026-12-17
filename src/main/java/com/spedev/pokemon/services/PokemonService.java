@@ -10,15 +10,31 @@ import com.spedev.pokemon.models.Pokemon;
 import com.spedev.pokemon.models.PokemonDetail;
 import com.spedev.pokemon.models.Type;
 import com.spedev.pokemon.repositories.PokemonRepository;
+import com.spedev.pokemon.repositories.TypeRepository;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 @Service
 public class PokemonService {
     private final PokemonRepository pokemonRepository;
     private final TypeService service;
+    private final TypeRepository typeRepository;
 
     public PokemonService(PokemonRepository pokemonRepository, TypeService service) {
         this.pokemonRepository = pokemonRepository;
         this.service = service;
+        this.typeRepository = new TypeRepository();
+    }
+
+    public Pokemon findById(int id) {
+        Optional<Pokemon> pokemon = pokemonRepository.findById(id);
+        if (!pokemon.isPresent()) {
+            return null;
+        }
+        return pokemon.get();
     }
 
     public List<Pokemon> findAll() {
@@ -101,4 +117,5 @@ public class PokemonService {
             return false;
         }
     }
+
 }

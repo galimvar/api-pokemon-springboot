@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.spedev.pokemon.models.Pokemon;
 import com.spedev.pokemon.models.Type;
 import com.spedev.pokemon.repositories.TypeRepository;
 
@@ -19,6 +20,8 @@ public class TypeService {
     public List<Type> findAll() {
         return typeRepository.findAll();
     }
+
+
 
     public List<Type> findByName(String nom) {
         List<Type> result = new ArrayList<>();
@@ -49,4 +52,5 @@ public class TypeService {
         }
         return result;
     }
+
 }
