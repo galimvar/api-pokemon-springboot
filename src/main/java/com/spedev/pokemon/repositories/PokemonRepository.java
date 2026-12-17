@@ -18,6 +18,5 @@ public interface PokemonRepository extends JpaRepository<Pokemon, Integer> {
 
     List<Pokemon> findByNomContainingIgnoreCaseAndTypeId(String nom, Integer id);
 
-    Optional<Pokemon> findByNomIgnoreCase(String nom);
-
+    Optional<Pokemon> findByNomIgnoreCase(String nom);    
 }
