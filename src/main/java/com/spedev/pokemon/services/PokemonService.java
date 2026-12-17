@@ -26,13 +26,7 @@ public class PokemonService {
     }
 
     public List<Pokemon> findByName(String nom) {
-        List<Pokemon> result = new ArrayList<>();
-        for (Pokemon pokemon : pokemonRepository.findAll()) {
-            if (pokemon.getNom().toLowerCase().contains(nom.toLowerCase())) {
-                result.add(pokemon);
-            }
-        }
-        return result;
+        return pokemonRepository.findByNomContainingIgnoreCase(nom);
     }
 
     public List<Pokemon> findByTypeId(int typeId) {
