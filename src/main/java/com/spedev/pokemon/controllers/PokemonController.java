@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.spedev.pokemon.models.Pokemon;
 import com.spedev.pokemon.services.PokemonService;
 
-@RestController 
+@RestController
 public class PokemonController {
     private PokemonService service;
 
@@ -26,9 +27,10 @@ public class PokemonController {
 
     // pokemon?name=pikachu
     // pokemon?type=electrique
-    @GetMapping ("/pokemon")
-    public Map<String, List<Pokemon>> pokemon(  @RequestParam (required = false) String name, @RequestParam (required = false) Integer typeId, @RequestParam (required = false) String attaque ){
-        
+    @GetMapping("/pokemon")
+    public Map<String, List<Pokemon>> pokemon(@RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer typeId, @RequestParam(required = false) String attaque) {
+
         if (name != null && typeId == null) {
             return Map.of("status", service.findByName(name));
         } else if (name == null && typeId != null) {
@@ -36,20 +38,33 @@ public class PokemonController {
         } else if (name != null && typeId != null) {
             return Map.of("status", service.findByNameAndTypeId(name, typeId));
         }
-        
-        return Map.of("status", service.findAll());  
-        
+
+        return Map.of("status", service.findAll());
+
     }
 
     @PostMapping("/pokemon/")
-    public ResponseEntity<Pokemon> createPokemon(@RequestBody Pokemon pokemon){
+    public ResponseEntity<Pokemon> createPokemon(@RequestBody Pokemon pokemon) {
         service.create(pokemon);
         return ResponseEntity.status(HttpStatus.CREATED).body(pokemon);
     }
 
-    @DeleteMapping ("/pokemon/{name}")
-    public ResponseEntity<?> deletePokemon(@PathVariable String name){
-        if(service.deletePokemon(name)){
+    @PatchMapping("/pokemon/{id}")
+    public ResponseEntity<?> updatePokemon(
+            @PathVariable Integer id,
+            @RequestBody Pokemon updatedPokemon) {
+
+        if (service.updatePokemon(id, updatedPokemon)) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "Pokemon " + id + " introuvable"));
+    }
+
+    @DeleteMapping("/pokemon/{name}")
+    public ResponseEntity<?> deletePokemon(@PathVariable String name) {
+        if (service.deletePokemon(name)) {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Pokemon " + name + " introuvable"));
