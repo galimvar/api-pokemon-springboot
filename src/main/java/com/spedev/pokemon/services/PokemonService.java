@@ -48,7 +48,9 @@ public class PokemonService {
     public List<Pokemon> findByNameAndType(String nom, String type) {
         List<Pokemon> result = new ArrayList<>();
                 for (Pokemon pokemon : pokemonRepository.findAll()) {
-            if (pokemon.getNom().toLowerCase().contains(nom.toLowerCase()) && pokemon.getType().contains(type.toLowerCase())) {
+            // Le type aussi passe en minuscules : sans ça, ?name=sala&type=feu ne trouvait pas
+            // Salamèche, car "Feu" ne contient pas "feu".
+            if (pokemon.getNom().toLowerCase().contains(nom.toLowerCase()) && pokemon.getType().toLowerCase().contains(type.toLowerCase())) {
                 result.add(pokemon);
             }
         }
