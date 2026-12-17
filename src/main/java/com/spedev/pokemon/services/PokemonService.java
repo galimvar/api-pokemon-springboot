@@ -35,22 +35,17 @@ public class PokemonService {
         return result;
     }
 
-    public List<Pokemon> findByType(String type) {
-                List<Pokemon> result = new ArrayList<>();
-        for (Pokemon pokemon : pokemonRepository.findAll()) {
-            if (pokemon.getType().toLowerCase().contains(type.toLowerCase())) {
-                result.add(pokemon);
-            }
-        }
-        return result;
+    public List<Pokemon> findByTypeId(int typeId) {
+
+        return pokemonRepository.findByTypeId(typeId);
     }
 
-    public List<Pokemon> findByNameAndType(String nom, String type) {
+    public List<Pokemon> findByNameAndTypeId(String nom, int typeId) {
         List<Pokemon> result = new ArrayList<>();
                 for (Pokemon pokemon : pokemonRepository.findAll()) {
             // Le type aussi passe en minuscules : sans ça, ?name=sala&type=feu ne trouvait pas
             // Salamèche, car "Feu" ne contient pas "feu".
-            if (pokemon.getNom().toLowerCase().contains(nom.toLowerCase()) && pokemon.getType().toLowerCase().contains(type.toLowerCase())) {
+            if (pokemon.getNom().toLowerCase().contains(nom.toLowerCase()) && pokemon.getTypeId() == typeId) {
                 result.add(pokemon);
             }
         }
@@ -58,24 +53,24 @@ public class PokemonService {
     }
 
     public void create(Pokemon pokemon) {
-        pokemonRepository.create(pokemon);
+        pokemonRepository.save(pokemon);
     }
-/*
-    POUR CHAQUE pokemon FAIRE
+
+/*     POUR CHAQUE pokemon FAIRE
         REGARDER son type
         POUR CHAQUE TYPE EXISTANT
             regarder si (le type du pokemon == type existant)
                 pokemonDetail ( pokemon , type )
 
+ */
 
-*/
     public List<PokemonDetail> withDetails(List<Pokemon> pokemons) {
         List<PokemonDetail> pokemonsWithDetails = new ArrayList<>();
         for (Pokemon pokemon : pokemons) {
-            String typePokemon = pokemon.getType();
+            int typePokemon = pokemon.getTypeId();
             List<Type> types = service.findAll();
             for (Type type : types) {
-                if(typePokemon.toLowerCase().equals(type.getNom().toLowerCase()) ){
+                if(typePokemon == type.getId() ){
                     pokemonsWithDetails.add(new PokemonDetail(pokemon, type));
                 }
             }

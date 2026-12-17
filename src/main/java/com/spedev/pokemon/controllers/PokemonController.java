@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,14 +27,14 @@ public class PokemonController {
     // pokemon?name=pikachu
     // pokemon?type=electrique
     @GetMapping ("/pokemon")
-    public Map<String, List<Pokemon>> pokemon(  @RequestParam (required = false) String name, @RequestParam (required = false) String type, @RequestParam (required = false) String attaque ){
+    public Map<String, List<Pokemon>> pokemon(  @RequestParam (required = false) String name, @RequestParam (required = false) Integer typeId, @RequestParam (required = false) String attaque ){
         
-        if (name != null && type == null) {
+        if (name != null && typeId == null) {
             return Map.of("status", service.findByName(name));
-        } else if (name == null && type != null) {
-            return Map.of("status", service.findByType(type));
-        } else if (name != null && type != null) {
-            return Map.of("status", service.findByNameAndType(name, type));
+        } else if (name == null && typeId != null) {
+            return Map.of("status", service.findByTypeId(typeId));
+        } else if (name != null && typeId != null) {
+            return Map.of("status", service.findByNameAndTypeId(name, typeId));
         }
         
         return Map.of("status", service.findAll());  

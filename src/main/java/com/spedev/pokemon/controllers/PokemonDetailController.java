@@ -1,4 +1,4 @@
-package com.spedev.pokemon.controllers;
+/* package com.spedev.pokemon.controllers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,13 +21,13 @@ public class PokemonDetailController {
     }
 
     @GetMapping ("/pokemonwithdetail")
-    public Map<String, List<PokemonDetail>> pokemondetails(@RequestParam (required = false) String name, @RequestParam (required = false) String type){
+    public Map<String, List<PokemonDetail>> pokemondetails(@RequestParam (required = false) String name, @RequestParam (required = false) int type){
         List<Pokemon> pokemons = new ArrayList<>();
 
         if (name != null && type == null) {
             pokemons = service.findByName(name);
         } else if (name == null && type != null) {
-             pokemons = service.findByType(type);
+             pokemons = service.findByTypeId(type);
         } else if (name != null && type != null) {
              pokemons = service.findByNameAndType(name, type);
         } else {
@@ -37,3 +37,4 @@ public class PokemonDetailController {
         return Map.of("status", service.withDetails(pokemons));
     }
 }
+ */

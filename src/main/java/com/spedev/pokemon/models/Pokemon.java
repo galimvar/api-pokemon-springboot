@@ -2,16 +2,28 @@ package com.spedev.pokemon.models;
 
 import java.util.List;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
 public class Pokemon {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
     private String nom;
-    private String type;
+    private Integer typeId;
     private String cri;
     private List<String> attaques;
 
+    protected Pokemon(){
+
+    }
     
-    public Pokemon(String nom, String type, String cri, List<String> attaques) {
+    public Pokemon(String nom, Integer typeId, String cri, List<String> attaques) {
         this.nom = nom;
-        this.type = type;
+        this.typeId = typeId;
         this.cri = cri;
         this.attaques = attaques;
     }
@@ -27,13 +39,13 @@ public class Pokemon {
     }
 
 
-    public String getType() {
-        return type;
+    public Integer getTypeId() {
+        return typeId;
     }
 
 
-    public void setType(String type) {
-        this.type = type;
+    public void setTypeId(Integer typeId) {
+        this.typeId = typeId;
     }
 
 
@@ -54,6 +66,11 @@ public class Pokemon {
 
     public void setAttaques(List<String> attaques) {
         this.attaques = attaques;
+    }
+
+
+    public String describe() {
+        return this.cri + " !!!! Un " + this.nom + " sauvage apparaît !";
     }
 
     
