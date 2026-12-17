@@ -2,6 +2,7 @@ package com.spedev.pokemon.services;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -9,16 +10,31 @@ import com.spedev.pokemon.models.Pokemon;
 import com.spedev.pokemon.models.PokemonDetail;
 import com.spedev.pokemon.models.Type;
 import com.spedev.pokemon.repositories.PokemonRepository;
+import com.spedev.pokemon.repositories.TypeRepository;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
-@Service 
+@Service
 public class PokemonService {
     private final PokemonRepository pokemonRepository;
     private final TypeService service;
+    private final TypeRepository typeRepository;
 
-    public PokemonService(PokemonRepository pokemonRepository, TypeService service){
+    public PokemonService(PokemonRepository pokemonRepository, TypeService service) {
         this.pokemonRepository = pokemonRepository;
         this.service = service;
+        this.typeRepository = new TypeRepository();
+    }
+
+    public Pokemon findById(int id) {
+        Optional<Pokemon> pokemon = pokemonRepository.findById(id);
+        if (!pokemon.isPresent()) {
+            return null;
+        }
+        return pokemon.get();
     }
 
     public List<Pokemon> findAll() {
@@ -26,43 +42,35 @@ public class PokemonService {
     }
 
     public List<Pokemon> findByName(String nom) {
-        List<Pokemon> result = new ArrayList<>();
-        for (Pokemon pokemon : pokemonRepository.findAll()) {
-            if (pokemon.getNom().toLowerCase().contains(nom.toLowerCase())) {
-                result.add(pokemon);
-            }
-        }
-        return result;
+        return pokemonRepository.findByNomLike(nom);
     }
 
     public List<Pokemon> findByTypeId(int typeId) {
-
+       /*  if (!typeRepository.existsById(typeId)) {
+            return null;
+        } */
         return pokemonRepository.findByTypeId(typeId);
     }
 
     public List<Pokemon> findByNameAndTypeId(String nom, int typeId) {
-        List<Pokemon> result = new ArrayList<>();
-                for (Pokemon pokemon : pokemonRepository.findAll()) {
-            // Le type aussi passe en minuscules : sans ça, ?name=sala&type=feu ne trouvait pas
-            // Salamèche, car "Feu" ne contient pas "feu".
-            if (pokemon.getNom().toLowerCase().contains(nom.toLowerCase()) && pokemon.getTypeId() == typeId) {
-                result.add(pokemon);
-            }
-        }
-        return result;
+        /* if (!typeRepository.existsById(typeId)) {
+            return null;
+        } */
+        return pokemonRepository.findByNomLikeAndTypeId(nom, typeId);
     }
 
     public void create(Pokemon pokemon) {
         pokemonRepository.save(pokemon);
     }
 
-/*     POUR CHAQUE pokemon FAIRE
-        REGARDER son type
-        POUR CHAQUE TYPE EXISTANT
-            regarder si (le type du pokemon == type existant)
-                pokemonDetail ( pokemon , type )
-
- */
+    /*
+     * POUR CHAQUE pokemon FAIRE
+     * REGARDER son type
+     * POUR CHAQUE TYPE EXISTANT
+     * regarder si (le type du pokemon == type existant)
+     * pokemonDetail ( pokemon , type )
+     * 
+     */
 
     public List<PokemonDetail> withDetails(List<Pokemon> pokemons) {
         List<PokemonDetail> pokemonsWithDetails = new ArrayList<>();
@@ -70,7 +78,7 @@ public class PokemonService {
             int typePokemon = pokemon.getTypeId();
             List<Type> types = service.findAll();
             for (Type type : types) {
-                if(typePokemon == type.getId() ){
+                if (typePokemon == type.getId()) {
                     pokemonsWithDetails.add(new PokemonDetail(pokemon, type));
                 }
             }
@@ -83,7 +91,7 @@ public class PokemonService {
         List<Pokemon> pokemons = pokemonRepository.findAll();
 
         for (Pokemon pokemon : pokemons) {
-            if(pokemon.getNom().equalsIgnoreCase(name)){
+            if (pokemon.getNom().equalsIgnoreCase(name)) {
                 pokemonRepository.delete(pokemon);
                 return true;
             }
@@ -91,4 +99,5 @@ public class PokemonService {
         return false;
 
     }
+
 }

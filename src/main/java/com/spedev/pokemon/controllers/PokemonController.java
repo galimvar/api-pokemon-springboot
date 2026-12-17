@@ -1,5 +1,6 @@
 package com.spedev.pokemon.controllers;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -16,7 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.spedev.pokemon.models.Pokemon;
 import com.spedev.pokemon.services.PokemonService;
 
-@RestController 
+import jakarta.websocket.server.PathParam;
+
+@RestController
 public class PokemonController {
     private PokemonService service;
 
@@ -26,30 +29,51 @@ public class PokemonController {
 
     // pokemon?name=pikachu
     // pokemon?type=electrique
-    @GetMapping ("/pokemon")
-    public Map<String, List<Pokemon>> pokemon(  @RequestParam (required = false) String name, @RequestParam (required = false) Integer typeId, @RequestParam (required = false) String attaque ){
+    @GetMapping("/pokemon/")
+    public ResponseEntity<?> pokemon(@RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer typeId, @RequestParam(required = false) String attaque) {
         
+        
+        List<Pokemon> map = new ArrayList<>();
         if (name != null && typeId == null) {
-            return Map.of("status", service.findByName(name));
+            map = service.findByName(name);
         } else if (name == null && typeId != null) {
-            return Map.of("status", service.findByTypeId(typeId));
+            map = service.findByTypeId(typeId);
         } else if (name != null && typeId != null) {
-            return Map.of("status", service.findByNameAndTypeId(name, typeId));
+            map = service.findByNameAndTypeId(name, typeId);
+        } else {
+
+            map = service.findAll();
         }
-        
-        return Map.of("status", service.findAll());  
-        
+        if (map.isEmpty()){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Pokemon introuvable"));
+        }
+        return ResponseEntity.ok(map);
+
+    }
+
+    @GetMapping("/pokemon/{id}")
+    public ResponseEntity<Object> pokemon(@PathVariable Integer id){
+        if(id == null){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Pokemon introuvable"));
+        }
+
+        Pokemon pokemon = service.findById(id);
+        if(pokemon == null){
+            return  ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Pokemon introuvable"));
+        }
+        return ResponseEntity.ok(service.findById(id));
     }
 
     @PostMapping("/pokemon/")
-    public ResponseEntity<Pokemon> createPokemon(@RequestBody Pokemon pokemon){
+    public ResponseEntity<Pokemon> createPokemon(@RequestBody Pokemon pokemon) {
         service.create(pokemon);
         return ResponseEntity.status(HttpStatus.CREATED).body(pokemon);
     }
 
-    @DeleteMapping ("/pokemon/{name}")
-    public ResponseEntity<?> deletePokemon(@PathVariable String name){
-        if(service.deletePokemon(name)){
+    @DeleteMapping("/pokemon/{name}")
+    public ResponseEntity<?> deletePokemon(@PathVariable String name) {
+        if (service.deletePokemon(name)) {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Pokemon " + name + " introuvable"));
